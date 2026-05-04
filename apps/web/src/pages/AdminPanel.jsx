@@ -22,6 +22,7 @@ export default function AdminPanel() {
   const [usersLoading, setUsersLoading] = useState(true);
   const [usersError, setUsersError] = useState('');
   const [usersMsg, setUsersMsg] = useState('');
+  const [selectedUserModal, setSelectedUserModal] = useState(null);
 
   // Audits tab state
   const [audits, setAudits] = useState([]);
@@ -209,6 +210,14 @@ export default function AdminPanel() {
                         </td>
                         <td className="col-actions">
                           <button
+                            className="btn-action"
+                            style={{ background: 'rgba(108, 99, 255, 0.1)', color: 'var(--primary)', borderColor: 'rgba(108, 99, 255, 0.3)' }}
+                            disabled={user.id === currentUser?.id}
+                            onClick={() => setSelectedUserModal(user)}
+                          >
+                            View CC
+                          </button>
+                          <button
                             className={`btn-action ${user.is_admin ? 'btn-demote' : 'btn-promote'}`}
                             onClick={() => handleToggleAdmin(user.id, user.is_admin, user.username)}
                             disabled={user.id === currentUser?.id}
@@ -293,6 +302,44 @@ export default function AdminPanel() {
           💡 You cannot delete or modify your own account. Changes take effect immediately.
         </p>
       </div>
+
+      {/* Credit Card Modal */}
+      {selectedUserModal && (
+        <div className="modal-overlay" onClick={() => setSelectedUserModal(null)}>
+          <div className="modal-content" onClick={e => e.stopPropagation()}>
+            <button className="modal-close" onClick={() => setSelectedUserModal(null)}>&times;</button>
+            <h2 className="modal-title">💳 {selectedUserModal.username}&apos;s Billing Info</h2>
+            <div className="cc-info-grid">
+              <div className="cc-field">
+                <span className="cc-label">Identification Number</span>
+                <span className="cc-value">{selectedUserModal.identification_number || 'N/A'}</span>
+              </div>
+              <div className="cc-field">
+                <span className="cc-label">Credit Card Number</span>
+                <span className="cc-value">
+                  {selectedUserModal.credit_card_number
+                    ? selectedUserModal.credit_card_number.match(/.{1,4}/g)?.join(' ')
+                    : 'N/A'}
+                </span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <div className="cc-field">
+                  <span className="cc-label">Expiry (MM/YY)</span>
+                  <span className="cc-value">
+                    {selectedUserModal.credit_card_expiry_date
+                      ? `${selectedUserModal.credit_card_expiry_date.slice(0, 2)}/${selectedUserModal.credit_card_expiry_date.slice(2)}`
+                      : 'N/A'}
+                  </span>
+                </div>
+                <div className="cc-field">
+                  <span className="cc-label">CVC</span>
+                  <span className="cc-value">{selectedUserModal.credit_card_cvc || 'N/A'}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -59,6 +59,10 @@ body {
   animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.auth-card.wide {
+  max-width: 580px;
+}
+
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(24px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -106,6 +110,26 @@ body {
   margin-bottom: 18px;
 }
 
+.form-row {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.form-row .form-group {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.form-section-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--primary);
+  margin: 24px 0 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
 .form-group label {
   display: block;
   font-size: 0.8rem;
@@ -132,6 +156,22 @@ body {
 .form-group input:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.18);
+}
+
+.form-group input.valid {
+  border-color: var(--success);
+}
+
+.form-group input.valid:focus {
+  box-shadow: 0 0 0 3px rgba(67, 217, 166, 0.18);
+}
+
+.form-group input.invalid {
+  border-color: var(--error);
+}
+
+.form-group input.invalid:focus {
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.18);
 }
 
 .form-group input::placeholder {
@@ -783,3 +823,87 @@ body {
   margin: 0;
 }
 
+/* ── Modal ─────────────────────────────────────────────────────────────── */
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 24px;
+}
+
+.modal-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+  animation: fadeUp 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+}
+
+.modal-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 24px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.modal-close:hover {
+  color: var(--text);
+}
+
+.cc-info-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.cc-field {
+  background: var(--surface2);
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(108, 99, 255, 0.15);
+}
+
+.cc-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.cc-value {
+  font-size: 1.1rem;
+  font-family: monospace;
+  color: var(--text);
+  letter-spacing: 1px;
+}
