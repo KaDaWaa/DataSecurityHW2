@@ -1,3 +1,44 @@
+# Data Security HW2 - Setup Instructions
+
+To get the project up and running on your local machine, follow these steps:
+
+### Prerequisites
+*   Ensure **Node.js** is installed on your computer.
+*   Install **pnpm** globally:
+    ```bash
+    npm i -g pnpm
+    ```
+
+### Installation & Execution
+1.  **Install dependencies:**
+    ```bash
+    pnpm i
+    ```
+2.  **Start the development environment:**
+    (This runs both the frontend and backend simultaneously using Turbo)
+    ```bash
+    pnpm run dev
+    ```
+
+### Database Setup (PostgreSQL)
+The application requires a PostgreSQL server. You should provide the connection details in a `.env` file (default values are already provided in the project).
+
+**If you have Docker installed, you can set it up quickly with these commands:**
+
+1.  **Pull the image:**
+    ```bash
+    docker pull postgres
+    ```
+2.  **Run the container:**
+    ```bash
+    docker run --name local-pg -e POSTGRES_PASSWORD=postgres -p 5432:5432 -d postgres
+    ```
+
+### Access
+Once the servers are running, you can access the application at:
+[http://localhost:5173](http://localhost:5173)
+
+
 # Turborepo starter
 
 This Turborepo starter is maintained by the Turborepo core team.
