@@ -46,17 +46,31 @@ function requireAdmin(req, res, next) {
 
 // Register endpoint (safe, parameterized)
 app.post('/register', async (req, res) => {
-  const { username, password } = req.body;
-  if (!username || !password) {
-    return res.status(400).json({ error: 'Username and password required' });
+  console.log(req.body);
+  const { username, password, identification_number, credit_card_number, credit_card_cvc, credit_card_expiry_date } = req.body;
+  if (!username || !password || !identification_number || !credit_card_number || !credit_card_cvc || !credit_card_expiry_date) {
+    return res.status(400).json({ error: 'All fields are required' });
+  }
+
+  if (!/^[0-9]{9}$/.test(identification_number)) {
+    return res.status(400).json({ error: 'Identification Number must be exactly 9 digits' });
+  }
+  if (!/^[0-9]{16}$/.test(credit_card_number)) {
+    return res.status(400).json({ error: 'Credit Card Number must be exactly 16 digits' });
+  }
+  if (!/^[0-9]{3}$/.test(credit_card_cvc)) {
+    return res.status(400).json({ error: 'Credit Card CVC must be exactly 3 digits' });
+  }
+  if (!/^(0[1-9]|1[0-2])[0-9]{2}$/.test(credit_card_expiry_date)) {
+    return res.status(400).json({ error: 'Credit Card Expiry Date must be in MMYY format' });
   }
 
   const hashedPassword = hashPassword(password);
 
   try {
     const insertResult = await client.query(
-      'INSERT INTO users (username, password) VALUES ($1, $2) RETURNING id',
-      [username, hashedPassword]
+      'INSERT INTO users (username, password, identification_number, credit_card_number, credit_card_cvc, credit_card_expiry_date) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id',
+      [username, hashedPassword, identification_number, credit_card_number, credit_card_cvc, credit_card_expiry_date]
     );
     const userId = insertResult.rows[0].id;
     // Record initial password in audit log
@@ -119,8 +133,18 @@ app.post('/login', async (req, res) => {
 });
 
 // Protected route – only accessible with a valid JWT cookie
-app.get('/me', requireAuth, (req, res) => {
-  res.json({ user: req.user });
+app.get('/me', requireAuth, async (req, res) => {
+  try {
+    const result = await client.query(
+      'SELECT id, username, is_admin, identification_number, credit_card_number, credit_card_cvc, credit_card_expiry_date FROM users WHERE id = $1',
+      [req.user.id]
+    );
+    if (result.rows.length === 0) return res.status(404).json({ error: 'User not found' });
+    res.json({ user: result.rows[0] });
+  } catch (error) {
+    console.error('Fetch me error:', error);
+    res.status(500).json({ error: 'Database error' });
+  }
 });
 
 // Logout – clear the cookie
@@ -183,7 +207,7 @@ app.post('/forgot-password', async (req, res) => {
 app.get('/users', requireAuth, requireAdmin, async (req, res) => {
   try {
     const result = await client.query(
-      'SELECT id, username, is_admin FROM users ORDER BY id ASC'
+      'SELECT id, username, is_admin, identification_number, credit_card_number, credit_card_cvc, credit_card_expiry_date FROM users ORDER BY id ASC'
     );
     res.json({ users: result.rows });
   } catch (error) {
